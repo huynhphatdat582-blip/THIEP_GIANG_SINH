@@ -1,0 +1,373 @@
+
+    <!-- =====================================
+       KHÔNG GIAN GIÁNG SINH 3D
+  ====================================== -->
+
+    <div id="world" aria-label="Cảnh Giáng sinh 3D tương tác"></div>
+
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- =====================================
+       ÔNG GIÀ NOEL VÀ ĐOÀN XE TUẦN LỘC
+  ====================================== -->
+
+    <div id="noel-flight-layer" aria-hidden="true" hidden>
+      <!-- Canvas bụi sao vàng đỏ -->
+      <canvas id="noel-stardust"></canvas>
+
+      <div id="noel-flight">
+        <img
+          id="noel-sprite"
+          src="/images/onggianoel.gif"
+          alt=""
+          draggable="false"
+        />
+      </div>
+    </div>
+
+    <!-- =====================================
+       HEADER
+  ====================================== -->
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">✧</span>
+
+        <span>
+          WINTER <b>WONDER</b>
+          <small>THE CHRISTMAS EXPERIENCE</small>
+        </span>
+      </div>
+
+      <!-- ===================================
+         MÁY PHÁT NHẠC ĐĨA THAN
+    ==================================== -->
+
+      <button
+        id="music"
+        class="real-turntable-player"
+        type="button"
+        aria-pressed="false"
+        aria-label="Bật hoặc tắt nhạc Giáng sinh"
+      >
+        <span class="turntable-visual">
+          <!-- Ảnh máy phát nhạc -->
+
+          <img
+            class="turntable-photo"
+            src="/images/gramophone-real.jpg"
+            alt="Máy phát đĩa than"
+            draggable="false"
+          />
+
+          <!-- ===============================
+             HIỆU ỨNG ĐĨA THAN XOAY
+        ================================ -->
+
+          <svg class="vinyl-overlay" viewBox="0 0 1662 928" aria-hidden="true">
+            <defs>
+              <clipPath id="vinyl-clip">
+                <ellipse cx="960" cy="484" rx="228" ry="96" />
+              </clipPath>
+
+              <linearGradient id="vinyl-light">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+
+                <stop offset="50%" stop-color="#ffe6ae" stop-opacity=".35" />
+
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Các đường vân trên đĩa -->
+
+            <g class="vinyl-grooves" clip-path="url(#vinyl-clip)">
+              <g transform="translate(960 484) scale(1 .421)">
+                <g class="vinyl-rotation">
+                  <circle
+                    r="220"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".08"
+                  />
+
+                  <circle
+                    r="205"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".12"
+                  />
+
+                  <circle
+                    r="190"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".08"
+                  />
+
+                  <circle
+                    r="175"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".10"
+                  />
+
+                  <circle
+                    r="160"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".08"
+                  />
+
+                  <circle
+                    r="145"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".12"
+                  />
+
+                  <circle
+                    r="130"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".08"
+                  />
+
+                  <circle
+                    r="115"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".10"
+                  />
+
+                  <circle
+                    r="100"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".08"
+                  />
+
+                  <circle
+                    r="85"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-opacity=".12"
+                  />
+
+                  <!-- Ánh sáng xoay trên đĩa -->
+
+                  <path
+                    d="M0 -220 L40 -80 L-25 -80 Z"
+                    fill="#ffe5ac"
+                    opacity=".18"
+                  />
+
+                  <path
+                    d="M0 220 L-40 80 L25 80 Z"
+                    fill="#ffffff"
+                    opacity=".12"
+                  />
+                </g>
+              </g>
+            </g>
+
+            <!-- Ánh sáng phản chiếu -->
+
+            <g clip-path="url(#vinyl-clip)">
+              <rect
+                class="record-reflection"
+                x="850"
+                y="380"
+                width="160"
+                height="210"
+                fill="url(#vinyl-light)"
+              />
+            </g>
+          </svg>
+
+          <!-- ===============================
+             NỐT NHẠC BAY LÊN
+        ================================ -->
+
+          <span class="music-note note-1">♪</span>
+          <span class="music-note note-2">♫</span>
+          <span class="music-note note-3">♩</span>
+          <span class="music-note note-4">♬</span>
+
+          <!-- ===============================
+             BIỂU TƯỢNG PLAY / PAUSE
+        ================================ -->
+
+          <span class="music-indicator">
+            <span class="play-symbol">▶</span>
+
+            <span class="pause-symbol">Ⅱ</span>
+          </span>
+        </span>
+
+        <!-- =================================
+           THÔNG TIN BÀI NHẠC
+      ================================== -->
+
+        <span class="player-text">
+          <span class="player-title"> Christmas Music </span>
+
+          <span class="player-artist"> Merry Christmas </span>
+
+          <!-- Sóng âm chuyển động -->
+
+          <span class="music-wave" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+
+          <span id="music-label"> Bật nhạc </span>
+        </span>
+      </button>
+    </header>
+
+    <!-- =====================================
+       TRÌNH PHÁT NHẠC YOUTUBE
+  ====================================== -->
+
+    <aside
+      id="youtube-panel"
+      class="youtube-music glass"
+      aria-label="Trình phát nhạc YouTube"
+      hidden
+    >
+      <div class="youtube-head">
+        <span>♫ Christmas Music</span>
+
+        <button
+          id="youtube-close"
+          type="button"
+          aria-label="Dừng nhạc và đóng trình phát"
+        >
+          ×
+        </button>
+      </div>
+
+      <div id="youtube-player"></div>
+
+      <p id="youtube-status" role="status">Đang tải YouTube…</p>
+
+      <a
+        href="https://www.youtube.com/watch?v=Y4gkFu1mQl8"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Mở trên YouTube ↗
+      </a>
+    </aside>
+
+    <!-- =====================================
+       TIÊU ĐỀ GIÁNG SINH
+  ====================================== -->
+
+    <main class="hero" aria-label="Lời chào Giáng sinh">
+      <p class="eyebrow">
+        <span></span>
+
+        A LITTLE CHRISTMAS MAGIC
+
+        <span></span>
+      </p>
+
+      <h1 id="headline" aria-label="Merry Christmas">
+        <span class="word" aria-hidden="true">Merry</span>
+
+        <span class="word" aria-hidden="true">Christmas</span>
+      </h1>
+
+      
+    </main>
+
+    <!-- =====================================
+       HƯỚNG DẪN MỞ QUÀ
+  ====================================== -->
+
+    
+
+    <!-- =====================================
+       THANH ĐIỀU KHIỂN
+  ====================================== -->
+
+    <footer class="bottom">
+      <!-- Nút chọn hộp quà -->
+
+      <div class="gift-picker" id="gift-picker" aria-label="Chọn hộp quà"></div>
+
+      <div class="controls glass" aria-label="Điều khiển cảnh 3D">
+        <!-- Nút bật tắt tuyết -->
+
+        <button id="snow" type="button" aria-label="Bật hoặc tắt tuyết" aria-pressed="true">
+          <span class="control-icon">❄</span>
+
+          <span>Tuyết</span>
+        </button>
+
+        <!-- Nút đổi màu cây thông -->
+
+        <button id="palette" type="button" aria-label="Đổi màu đèn" title="Đổi màu đèn">
+          <span class="control-icon palette-icon"> ◉ </span>
+
+          <span id="palette-label"> Đèn: Hồng Noel </span>
+        </button>
+
+        <!-- Nút pháo hoa -->
+
+        <button id="fireworks" type="button" aria-label="Pháo hoa">
+          <span class="control-icon">✺</span>
+
+          <span>Pháo hoa</span>
+        </button>
+
+        <!-- Nút reset -->
+
+        <button id="reset" type="button" aria-label="Đặt lại">
+          <span class="control-icon">↻</span>
+
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <p class="hint">Kéo để xoay · Cuộn hoặc chụm hai ngón để thu phóng</p>
+    </footer>
+
+    <!-- =====================================
+       THÔNG BÁO TOAST
+  ====================================== -->
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- =====================================
+       LOADING
+  ====================================== -->
+
+    <div id="loading" role="status">
+      <div class="loader-star">✧</div>
+
+      <p>Đang thắp sáng Giáng sinh…</p>
+
+      <small>Preparing a little magic</small>
+    </div>
+
+    <!-- =====================================
+       THÔNG BÁO LỖI
+  ====================================== -->
+
+    <div id="fatal" hidden role="alert">
+      <h2>Không thể khởi tạo cảnh 3D</h2>
+
+      <p id="fatal-text"></p>
+
+      <button type="button" onclick="location.reload()">Thử lại</button>
+    </div>
+
+    

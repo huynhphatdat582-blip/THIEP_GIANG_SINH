@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as T from "three";
 
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -12,66 +12,49 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { CONFIG, QUALITY, REDUCED } from "./config.js";
+import { CONFIG, MOBILE, QUALITY, REDUCED } from "./config.js";
 
 // ========================================
-// TẠO NỀN GRADIENT LIỀN MẠCH
+// TẠO NỀN GRADIENT
 // ========================================
 
-function createBackground() {
+function background() {
   const canvas = document.createElement("canvas");
 
-  canvas.width = 1024;
-  canvas.height = 1024;
+  const n = MOBILE ? 512 : 1024;
+
+  canvas.width = n;
+  canvas.height = n;
 
   const ctx = canvas.getContext("2d");
 
-  // Màu nền tối
-  ctx.fillStyle = "#050913";
-
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // ======================================
-  // QUẦNG SÁNG XANH PHÍA SAU CÂY
-  // ======================================
-
-  const gradient = ctx.createRadialGradient(
-    512,
-    470,
+  const g = ctx.createRadialGradient(
+    n / 2,
+    n * 0.459,
     0,
-
-    512,
-    470,
-    720,
+    n / 2,
+    n * 0.459,
+    n * 0.703,
   );
 
-  gradient.addColorStop(0, "#183B39");
+  g.addColorStop(0, "#183b39");
+  g.addColorStop(0.2, "#12302f");
+  g.addColorStop(0.4, "#0c2025");
+  g.addColorStop(0.65, "#08131d");
+  g.addColorStop(0.85, "#050b15");
+  g.addColorStop(1, "#03070f");
 
-  gradient.addColorStop(0.2, "#12302F");
+  ctx.fillStyle = g;
 
-  gradient.addColorStop(0.4, "#0C2025");
+  ctx.fillRect(0, 0, n, n);
 
-  gradient.addColorStop(0.65, "#08131D");
+  const map = new T.CanvasTexture(canvas);
 
-  gradient.addColorStop(0.85, "#050B15");
+  map.colorSpace = T.SRGBColorSpace;
+  map.minFilter = T.LinearFilter;
+  map.generateMipmaps = false;
 
-  gradient.addColorStop(1, "#03070F");
-
-  ctx.fillStyle = gradient;
-
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const texture = new THREE.CanvasTexture(canvas);
-
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  texture.minFilter = THREE.LinearFilter;
-
-  texture.magFilter = THREE.LinearFilter;
-
-  texture.generateMipmaps = false;
-
-  return texture;
+  return map;
 }
 
 // ========================================
@@ -79,194 +62,133 @@ function createBackground() {
 // ========================================
 
 export function createScene(host) {
-  const scene = new THREE.Scene();
+  const scene = new T.Scene();
 
-  const lighting = CONFIG.lighting;
+  const light = CONFIG.lighting;
 
-  // ======================================
-  // NỀN TRỜI
-  // ======================================
-
-  // Sử dụng nền gradient thay cho PlaneGeometry
-  // để tránh các cạnh bị lộ khi xoay camera.
-
-  scene.background = createBackground();
-
-  // Sương mù nhẹ cho các vật thể 3D
-
-  scene.fog = new THREE.FogExp2(0x08131d, 0.014);
-
-  // ======================================
+  // ========================================
   // WEBGL RENDERER
-  // ======================================
+  // ========================================
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance",
+  const renderer = new T.WebGLRenderer({
+    antialias: !MOBILE,
+
+    powerPreference: MOBILE ? "default" : "high-performance",
+
     alpha: false,
   });
 
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.outputColorSpace = T.SRGBColorSpace;
 
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
 
-  // Giảm exposure tránh cháy sáng
-
-  renderer.toneMappingExposure = lighting.exposure;
+  renderer.toneMappingExposure = light.exposure;
 
   host.appendChild(renderer.domElement);
 
   renderer.domElement.setAttribute(
     "aria-label",
-
-    "Kéo để xoay cây thông, chạm vào hộp quà để mở",
+    "Kéo để xoay cây, chạm để mở quà",
   );
 
-  // ======================================
+  scene.background = background();
+
+  scene.fog = new T.FogExp2(0x08131d, 0.014);
+
+  // ========================================
   // CAMERA
-  // ======================================
+  // ========================================
 
-  const camera = new THREE.PerspectiveCamera(
-    42,
+  const camera = new T.PerspectiveCamera(42, 1, 0.1, 110);
 
-    1,
+  // ========================================
+  // ĐIỀU KHIỂN CAMERA
+  // ========================================
 
-    0.1,
+  const controls = new OrbitControls(camera, renderer.domElement);
 
-    110,
-  );
+  Object.assign(controls, {
+    enableDamping: true,
 
-  // ======================================
-  // ORBIT CONTROLS
-  // ======================================
+    dampingFactor: 0.065,
 
-  const controls = new OrbitControls(
-    camera,
+    enablePan: false,
 
-    renderer.domElement,
-  );
+    minDistance: 4,
 
-  controls.enableDamping = true;
+    maxDistance: 45,
 
-  controls.dampingFactor = 0.065;
+    minPolarAngle: 0.48,
 
-  controls.enablePan = false;
+    maxPolarAngle: Math.PI * 0.51,
 
-  controls.minDistance = 4;
+    autoRotate: !REDUCED,
 
-  controls.maxDistance = 45;
+    autoRotateSpeed: CONFIG.autoRotateSpeed,
+  });
 
-  controls.minPolarAngle = 0.48;
+  // ========================================
+  // TỐI ƯU HIỆU ỨNG ÁNH SÁNG
+  // ========================================
 
-  controls.maxPolarAngle = Math.PI * 0.51;
+  // Điện thoại render trực tiếp để giảm tải GPU.
 
-  controls.autoRotate = !REDUCED;
+  let composer = {
+    render: () => renderer.render(scene, camera),
+  };
 
-  controls.autoRotateSpeed = CONFIG.autoRotateSpeed;
+  let bloom = null;
 
-  // ======================================
-  // POST PROCESSING
-  // ======================================
+  // Máy tính giữ hiệu ứng Bloom.
 
-  const composer = new EffectComposer(renderer);
-  if ("samples" in composer.renderTarget1) {
-    composer.renderTarget1.samples = 0;
+  if (!MOBILE) {
+    composer = new EffectComposer(renderer);
+
+    const b = CONFIG.bloom;
+
+    bloom = new UnrealBloomPass(
+      new T.Vector2(1, 1),
+      b.strength,
+      b.radius,
+      b.threshold,
+    );
+
+    composer.addPass(new RenderPass(scene, camera));
+
+    composer.addPass(bloom);
+
+    composer.addPass(new OutputPass());
   }
 
-  if ("samples" in composer.renderTarget2) {
-    composer.renderTarget2.samples = 0;
-  }
-  // Render chính
+  // ========================================
+  // ÁNH SÁNG
+  // ========================================
 
-  const renderPass = new RenderPass(scene, camera);
+  const key = new T.DirectionalLight(0xffe1ab, light.key);
 
-  composer.addPass(renderPass);
+  const rim = new T.DirectionalLight(0x56c5ff, light.rim);
 
-  // ======================================
-  // BLOOM - GIẢM ÁNH SÁNG LAN RỘNG
-  // ======================================
-
-  const bloom = new UnrealBloomPass(
-    new THREE.Vector2(1, 1),
-
-    CONFIG.bloom.strength,
-
-    CONFIG.bloom.radius,
-
-    CONFIG.bloom.threshold,
-  );
-
-  composer.addPass(bloom);
-
-  // OutputPass xử lý tone mapping và màu sắc
-
-  composer.addPass(new OutputPass());
-
-  // ======================================
-  // ÁNH SÁNG MÔI TRƯỜNG
-  // ======================================
-
-  const hemisphere = new THREE.HemisphereLight(
-    0xb9ddff,
-
-    0x433026,
-
-    lighting.hemisphere,
-  );
-
-  scene.add(hemisphere);
-
-  // ======================================
-  // ÁNH SÁNG CHÍNH
-  // ======================================
-
-  const key = new THREE.DirectionalLight(
-    0xffe1ab,
-
-    lighting.key,
-  );
+  const fill = new T.PointLight(0xffbf77, light.fill, 12, 2);
 
   key.position.set(3, 9, 5);
 
-  scene.add(key);
-
-  // ======================================
-  // ÁNH SÁNG VIỀN
-  // ======================================
-
-  const rim = new THREE.DirectionalLight(
-    0x56c5ff,
-
-    lighting.rim,
-  );
-
   rim.position.set(-6, 4, -6);
-
-  scene.add(rim);
-
-  // ======================================
-  // ÁNH SÁNG BỔ SUNG
-  // ======================================
-
-  const fill = new THREE.PointLight(
-    0xffbf77,
-
-    lighting.fill,
-
-    12,
-
-    2,
-  );
 
   fill.position.set(0, 3.4, 2);
 
-  scene.add(fill);
+  const hemisphere = new T.HemisphereLight(
+    0xb9ddff,
+    0x433026,
+    light.hemisphere,
+  );
 
-  // ======================================
+  scene.add(key, rim, fill, hemisphere);
+
+  // ========================================
   // ENVIRONMENT MAP
-  // ======================================
+  // ========================================
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
+  const pmrem = new T.PMREMGenerator(renderer);
 
   const room = new RoomEnvironment();
 
@@ -274,129 +196,71 @@ export function createScene(host) {
 
   scene.environment = env.texture;
 
-  // Giảm độ sáng phản chiếu trên quả châu
-  // và các hộp quà.
-
-  if ("environmentIntensity" in scene) {
-    scene.environmentIntensity = lighting.environment;
-  }
+  scene.environmentIntensity = light.environment;
 
   room.dispose();
 
   pmrem.dispose();
 
-  // ======================================
-  // SÀN TUYẾT - KHÔNG CÒN CẠNH CỨNG
-  // ======================================
+  // ========================================
+  // SÀN TUYẾT
+  // ========================================
 
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(100, 100),
+  const floor = new T.Mesh(
+    new T.PlaneGeometry(38, 38),
 
-    new THREE.ShaderMaterial({
+    new T.ShaderMaterial({
       transparent: true,
 
       depthWrite: false,
 
-      depthTest: true,
-
-      blending: THREE.NormalBlending,
-
-      uniforms: {},
-
-      // ==================================
-      // VERTEX SHADER
-      // ==================================
-
       vertexShader: `
-        varying vec3 vWorld;
+        varying vec3 v;
 
         void main() {
-          vec4 worldPosition =
+          vec4 p =
             modelMatrix *
             vec4(position, 1.0);
 
-          vWorld = worldPosition.xyz;
+          v = p.xyz;
 
           gl_Position =
             projectionMatrix *
             viewMatrix *
-            worldPosition;
+            p;
         }
       `,
 
-      // ==================================
-      // FRAGMENT SHADER
-      // ==================================
-
       fragmentShader: `
-        varying vec3 vWorld;
+        varying vec3 v;
 
         void main() {
+          float d = length(v.xz);
 
-          // Khoảng cách tính từ tâm cây
-
-          float d = length(vWorld.xz);
-
-          // Quầng sáng nhẹ dưới chân cây
-
-          float halo =
-            exp(-d * d * 0.095);
-
-          // Vòng sáng trang trí dưới cây
-
-          float q =
-            (d - 3.8) * 2.7;
-
-          float ring =
-            exp(-q * q);
-
-          // Làm mờ sàn từ tâm ra ngoài
-
-          float fade =
-            1.0 - smoothstep(
-              5.0,
-              18.0,
-              d
-            );
-
-          // Màu sàn tối, không gây cháy sáng
+          float q = (d - 3.8) * 2.7;
 
           vec3 c = mix(
-            vec3(
-              0.003,
-              0.008,
-              0.014
-            ),
-
-            vec3(
-              0.018,
-              0.045,
-              0.042
-            ),
-
-            halo
+            vec3(0.003, 0.008, 0.014),
+            vec3(0.018, 0.045, 0.042),
+            exp(-d * d * 0.095)
           );
-
-          // Ánh sáng nhẹ quanh gốc cây
 
           c += vec3(
             0.025,
             0.038,
             0.029
-          ) * ring * 0.2;
+          ) * exp(-q * q) * 0.2;
 
-          // Độ trong suốt giảm dần
-          // giúp sàn hòa vào nền trời
+          gl_FragColor = vec4(
+            c,
+            0.8 * (
+              1.0 -
+              smoothstep(5.0, 18.0, d)
+            )
+          );
 
-          float alpha =
-            fade * 0.8;
-
-          if (alpha < 0.001) {
-            discard;
-          }
-
-          gl_FragColor =
-            vec4(c, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }
       `,
     }),
@@ -406,115 +270,73 @@ export function createScene(host) {
 
   floor.position.y = -0.055;
 
-  // Vẽ sàn trước các vật thể trong suốt khác
-
   floor.renderOrder = -1;
 
   scene.add(floor);
 
-  // ======================================
-  // LƯU Ý:
-  // ======================================
+  // ========================================
+  // VỊ TRÍ CAMERA BAN ĐẦU
+  // ========================================
 
-  /*
-    Không sử dụng mặt phẳng aura cũ nữa.
+  const homePosition = new T.Vector3();
 
-    Đã thay bằng nền gradient liền mạch.
-
-    Điều này giúp loại bỏ cạnh của
-    PlaneGeometry khi camera xoay.
-  */
-
-  // ======================================
-  // TRẠNG THÁI CHẤT LƯỢNG
-  // ======================================
+  const homeTarget = new T.Vector3(0, 4.9, 0);
 
   let quality = QUALITY;
 
-  let width = 1;
+  let width = 0;
 
-  let height = 1;
+  let height = 0;
 
-  // ======================================
-  // VỊ TRÍ CAMERA BAN ĐẦU
-  // ======================================
-
-  const homePosition = new THREE.Vector3();
-
-  const homeTarget = new THREE.Vector3(0, 4.9, 0);
-
-  function updateHome() {
-    const aspect = width / height;
-
-    const distance =
-      aspect < 0.8 ? Math.min(43, Math.max(16, 8.6 / aspect)) : 16.4;
-
-    camera.fov = aspect < 0.8 ? 47 : 43;
-
-    homePosition.set(
-      distance * 0.25,
-
-      homeTarget.y + 1.7,
-
-      distance * 0.968,
-    );
-  }
-
-  // ======================================
-  // RESIZE MÀN HÌNH
-  // ======================================
+  // ========================================
+  // TỰ ĐỘNG ĐIỀU CHỈNH MÀN HÌNH
+  // ========================================
 
   function resize({ reset = false } = {}) {
-    width = host.clientWidth || innerWidth;
+    const w = host.clientWidth || innerWidth;
 
-    height = host.clientHeight || innerHeight;
+    const h = host.clientHeight || innerHeight;
 
-    width = Math.max(1, width);
-
-    height = Math.max(1, height);
-
-    camera.aspect = width / height;
-
-    updateHome();
-
-    camera.updateProjectionMatrix();
+    const a = w / h;
 
     const dpr =
-      Math.min(
-        devicePixelRatio || 1,
+      Math.min(devicePixelRatio || 1, CONFIG.maxPixelRatio) *
+      Math.max(MOBILE ? 0.5 : 0.65, quality);
 
-        CONFIG.maxPixelRatio,
-      ) * Math.max(0.65, quality);
+    // Chỉ cập nhật khi kích thước thay đổi.
 
-    // ====================================
-    // CẬP NHẬT RENDERER
-    // ====================================
+    if (w !== width || h !== height || dpr !== renderer.getPixelRatio()) {
+      width = w;
 
-    renderer.setPixelRatio(dpr);
+      height = h;
 
-    renderer.setSize(
-      width,
+      camera.aspect = a;
 
-      height,
+      camera.fov = a < 0.8 ? 47 : 43;
 
-      false,
-    );
+      // Căn chỉnh cây thông trên màn hình dọc.
 
-    // ====================================
-    // CẬP NHẬT EFFECT COMPOSER
-    // ====================================
+      const d =
+        a < 0.8 ? Math.min(43, Math.max(MOBILE ? 18 : 16, 8.6 / a)) : 16.4;
 
-    composer.setPixelRatio(dpr);
+      homePosition.set(
+        d * 0.25,
 
-    composer.setSize(
-      width,
+        homeTarget.y + 1.7,
 
-      height,
-    );
+        d * 0.968,
+      );
 
-    // ====================================
-    // RESET CAMERA
-    // ====================================
+      camera.updateProjectionMatrix();
+
+      renderer.setDrawingBufferSize(w, h, dpr);
+
+      if (bloom) {
+        composer.setPixelRatio(dpr);
+
+        composer.setSize(w, h);
+      }
+    }
 
     if (reset) {
       camera.position.copy(homePosition);
@@ -525,39 +347,29 @@ export function createScene(host) {
     }
   }
 
-  // ======================================
-  // ĐIỀU CHỈNH CHẤT LƯỢNG TỰ ĐỘNG
-  // ======================================
+  // ========================================
+  // TỰ ĐỘNG GIẢM CHẤT LƯỢNG KHI FPS THẤP
+  // ========================================
 
   function setQuality(q) {
     quality = q;
 
+    if (bloom) {
+      bloom.strength = CONFIG.bloom.strength * (q < 0.7 ? 0.85 : 1);
+    }
+
     resize();
-
-    // Luôn giữ độ sáng thấp theo config
-
-    bloom.strength = CONFIG.bloom.strength * (q < 0.7 ? 0.85 : 1);
-
-    bloom.radius = CONFIG.bloom.radius;
-
-    bloom.threshold = CONFIG.bloom.threshold;
-
-    renderer.toneMappingExposure = lighting.exposure;
   }
 
-  // ======================================
-  // KHỞI TẠO LẦN ĐẦU
-  // ======================================
+  // ========================================
+  // KHỞI TẠO
+  // ========================================
 
   resize({
     reset: true,
   });
 
   controls.saveState();
-
-  // ======================================
-  // RETURN
-  // ======================================
 
   return {
     scene,

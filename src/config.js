@@ -1,29 +1,38 @@
+export const MOBILE = matchMedia(
+  "(pointer: coarse), (max-width: 650px)",
+).matches;
+
+export const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export const LOW =
+  MOBILE ||
+  (navigator.hardwareConcurrency || 8) <= 4 ||
+  (navigator.deviceMemory || 8) <= 4;
+
+export const QUALITY = LOW ? 0.62 : 1;
+
 export const CONFIG = {
   tree: {
-    particles: 34000,
+    particles: MOBILE ? 24000 : 34000,
     height: 6.45,
     baseRadius: 2.92,
     baseY: 0.6,
     assembleDuration: 3.1,
     motionSpeed: 1,
-    lights: 320,
+    lights: MOBILE ? 260 : 320,
   },
 
   snow: {
-    count: 1500,
+    count: MOBILE ? 850 : 1500,
     speed: 0.8,
   },
 
-  stars: 950,
+  stars: MOBILE ? 550 : 950,
 
   fireworks: {
-    maxParticles: 3600,
-    burst: 280,
+    maxParticles: MOBILE ? 1800 : 3600,
+    burst: MOBILE ? 160 : 280,
   },
-
-  // ========================================
-  // HIỆU ỨNG BLOOM - GIẢM CHÁY SÁNG
-  // ========================================
 
   bloom: {
     strength: 0.18,
@@ -31,27 +40,14 @@ export const CONFIG = {
     threshold: 0.95,
   },
 
-  // ========================================
-  // CẤU HÌNH ÁNH SÁNG
-  // ========================================
-
   lighting: {
     exposure: 0.85,
-
     hemisphere: 0.9,
-
     key: 1.5,
-
     rim: 0.9,
-
     fill: 5,
-
     environment: 0.5,
   },
-
-  // ========================================
-  // CẤU HÌNH CAMERA
-  // ========================================
 
   autoRotateSpeed: 0.36,
 
@@ -63,9 +59,7 @@ export const CONFIG = {
   },
 };
 
-// ========================================
-// BẢNG MÀU CÂY THÔNG
-// ========================================
+// Bảng màu cây thông
 
 export const PALETTES = [
   {
@@ -100,18 +94,5 @@ export const PALETTES = [
     lights: [0xff85e4, 0x76ffde, 0xada7ff, 0xffefb7],
   },
 ];
-
-// ========================================
-// CẤU HÌNH HIỆU NĂNG
-// ========================================
-
-export const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export const LOW =
-  matchMedia("(max-width: 650px)").matches ||
-  (navigator.hardwareConcurrency || 8) <= 4 ||
-  (navigator.deviceMemory || 8) <= 4;
-
-export const QUALITY = LOW ? 0.62 : 1;
 
 export const rand = (min, max) => min + Math.random() * (max - min);
